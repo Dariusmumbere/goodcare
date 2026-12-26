@@ -1,0 +1,138 @@
+<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Good Care Quiz Arena</title>
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,800&display=swap" rel="stylesheet">
+<style>
+*{box-sizing:border-box}body{margin:0;min-height:100vh;background:#0b1440;color:#fff;font:500 1.05rem 'Bricolage Grotesque',system-ui,sans-serif}
+main{max-width:1200px;margin:auto;padding:1rem;text-align:center}h1,h2,.big{font-weight:800;margin:.4em}h1{font-size:clamp(1.8rem,5vw,3.6rem)}
+.big{font-size:clamp(3rem,11vw,8rem);letter-spacing:.06em}
+input,textarea,select,button{font:inherit;border-radius:10px;border:0;padding:.8rem 1rem;margin:.25rem}
+input,textarea,select{background:#fff;color:#0b1440;width:min(100%,26rem)}textarea{width:100%;height:14rem}input[type=checkbox]{width:auto}
+button{background:#7b4dff;color:#fff;cursor:pointer;font-weight:800}button:disabled{opacity:.35}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:.7rem;margin:1rem 0}
+.a{min-height:7rem;margin:0;border-radius:14px;display:flex;align-items:center;justify-content:center;font-size:clamp(1.1rem,3vw,2rem);font-weight:800;overflow-wrap:anywhere}
+.c0{background:#6b35e8}.c1{background:#0d6fd1}.c2{background:#0e8a50}.c3{background:#c25e00}
+.chip{display:inline-block;background:#1c2a6b;padding:.5rem .9rem;border-radius:99px;margin:.2rem;animation:pop .3s}
+li{display:flex;justify-content:space-between;background:#1c2a6b;margin:.3rem auto;padding:.6rem 1rem;border-radius:8px;max-width:36rem}ol{padding:0}
+#qr{display:inline-block;background:#fff;padding:10px;margin:.5rem}#err{color:#ffb36b;min-height:1.4em}
+@keyframes pop{from{transform:scale(.6)}}@media(prefers-reduced-motion:reduce){*{animation:none!important}}
+</style>
+<main><div id="app"></div><p id="err" role="alert"></p></main>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/socket.io/4.7.5/socket.io.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+<script>
+// Set this to your Render URL before deploying
+const API = location.hostname === 'localhost' || location.protocol === 'file:' ? 'http://localhost:8000' : 'https://YOUR-SERVICE.onrender.com';
+const $ = s => document.querySelector(s), esc = s => String(s ?? '').replace(/[&<>"']/g, c => `&#${c.charCodeAt(0)};`);
+const hash = new URLSearchParams(location.hash.slice(1)), params = new URLSearchParams(location.search);
+const role = hash.has('host') ? 'host' : hash.has('screen') ? 'screen' : 'player';
+const socket = io(API), store = sessionStorage;
+let S, me = JSON.parse(store.me || 'null'), key = store.key || '', quizzes = [], end = 0, picked = false, result, muted = false, audio;
+
+const err = t => $('#err').textContent = t || '';
+const send = (ev, data) => new Promise(ok => socket.timeout(8000).emit(ev, data, (e, r) => {
+  r = e ? {error: 'No reply from the server. Try again.'} : r || {}; err(r.error); ok(r) }));
+function beep(f) { if (muted || role === 'player') return; audio ||= new AudioContext();
+  const o = audio.createOscillator(), g = audio.createGain(); o.frequency.value = f; g.gain.value = .08;
+  o.connect(g).connect(audio.destination); o.start(); o.stop(audio.currentTime + .2) }
+
+function update(s) {
+  if (s.error) return;
+  if (!S || S.number !== s.number) { picked = false; result = null }
+  if (S?.phase !== s.phase) beep({question: 660, reveal: 880, finished: 1040}[s.phase] || 440);
+  S = s; if (s.left != null) end = performance.now() + s.left * 1000;
+  render();
+}
+['player_joined','game_started','question_started','question_ended','reveal_answer','leaderboard_updated','game_finished'].forEach(e => socket.on(e, update));
+socket.on('player_removed', s => { if (s.you) { delete store.me; me = S = null; render(); err('The host removed you.') } else update(s) });
+socket.on('answer_received', d => { if (S) { S.answered = d.answered; const n = $('#n'); if (n) n.textContent = d.answered } });
+socket.on('your_result', r => { result = r; render() });
+socket.on('connect', async () => {
+  err();
+  if (role === 'player' && me) {
+    const r = await send('join_game', me);
+    if (r.error) { if (r.error.startsWith('No game')) { delete store.me; me = S = null; render() } return }
+    update(r); picked = r.picked; if (r.phase === 'reveal') result = r; render();
+  } else if (role === 'screen') update(await send('watch', {pin: hash.get('screen')}));
+  else if (role === 'host' && store.pin) { const r = await send('watch', {pin: store.pin}); r.error ? delete store.pin : update(r) }
+});
+socket.on('disconnect', () => err('Connection lost. Reconnecting…'));
+
+const list = (rows, n) => `<ol>${rows.slice(0, n).map((p, i) => `<li><span>${i + 1}. ${esc(p.name)}</span><b>${p.score}</b></li>`).join('')}</ol>`;
+const tiles = tap => `<div class="grid">${S.options.map((o, i) => `<${tap ? `button onclick="answer(${i})"` : 'div'} class="a c${i}">${esc(o)}</${tap ? 'button' : 'div'}>`).join('')}</div>`;
+
+function playerView() {
+  if (!S) return `<h1>Good Care Quiz Arena</h1><input id="pin" inputmode="numeric" maxlength="6" placeholder="Game PIN" value="${esc(params.get('pin'))}"><br><input id="name" maxlength="16" placeholder="Nickname"><br><button onclick="join()">Join game</button>`;
+  if (S.phase === 'lobby') return `<h1>You’re in, ${esc(me.name)}</h1><p>Watch the big screen. The host will start soon.</p>`;
+  if (S.phase === 'question') return picked ? `<h1>Answer locked in</h1>` : `<h2>${esc(S.q)}</h2><div class="big" id="t"></div>${tiles(true)}`;
+  if (S.phase === 'paused') return `<h1>Paused</h1>`;
+  const rank = S.board.findIndex(p => p.id === me.public) + 1;
+  if (S.phase === 'finished') return `<h1>You finished #${rank}</h1>${list(S.board, 5)}`;
+  return `<h1>${result?.ok ? 'Correct! +' + result.gain : 'Not this time'}</h1><p>Answer: ${esc(S.correct)}</p><h2>${result?.score ?? 0} points, rank ${rank}</h2>${list(S.board, 5)}`;
+}
+
+function stage() {
+  const link = location.origin + location.pathname + '?pin=' + S.pin;
+  const head = `<p>${esc(S.title)} | PIN <b>${S.pin}</b> | ${S.count} players | ${S.phase}</p>`;
+  if (S.phase === 'lobby') return `${head}<h2>Scan to join, or enter the PIN at ${esc(location.host)}</h2><div class="big">${S.pin}</div><div id="qr" data-url="${esc(link)}"></div><div>${S.players.map(p =>
+    `<span class="chip">${esc(p.name)}${role === 'host' ? ` <button aria-label="Remove ${esc(p.name)}" onclick="act('remove','${esc(p.id)}')">×</button>` : ''}</span>`).join('')}</div>`;
+  if (S.phase === 'question' || S.phase === 'paused') return `${head}<h1>${esc(S.q)}</h1><div class="big" id="t"></div><p><b id="n">${S.answered}</b> answered | Question ${S.number} of ${S.total}</p>${tiles()}`;
+  if (S.phase === 'reveal') return `${head}<h1>✅ ${esc(S.correct)}</h1><p>${S.percent}% answered correctly. Fastest: ${esc(S.fastest || 'no one')}</p>${list(S.board, 5)}`;
+  const medals = ['🥇','🥈','🥉'];
+  return `${head}<h1>Final winners</h1>${S.board.slice(0, 3).map((p, i) => `<h2>${medals[i]} ${esc(p.name)}: ${p.score}</h2>`).join('')}${list(S.board, role === 'host' ? 999 : 10)}`;
+}
+
+function hostView() {
+  if (!key) return `<h1>Host sign in</h1><input id="pw" type="password" placeholder="Admin password"><button onclick="login()">Sign in</button>`;
+  if (S) return `<nav><button onclick="act('next')">${S.phase === 'lobby' ? 'Start quiz' : 'Next question'}</button><button onclick="act('pause')">${S.phase === 'paused' ? 'Resume' : 'Pause'}</button><button onclick="act('reveal')">Reveal answer</button><button onclick="act('end')">End quiz</button><button onclick="window.open('#screen=${S.pin}')">Open projector</button>${S.phase === 'finished' ? '<button onclick="exportCsv()">Export results</button><button onclick="leave()">Back to quizzes</button>' : ''}</nav>${stage()}`;
+  return `<h1>Your quizzes</h1><select id="pick" onchange="edit()"><option value="">New quiz</option>${quizzes.map(q => `<option value="${q.id}">${esc(q.title)}</option>`).join('')}</select><br>
+  <input id="title" maxlength="120" placeholder="Quiz title"><p>One question per line: question, correct answer, 3 wrong answers, seconds, points. Put "quotes" around text that contains a comma.</p>
+  <textarea id="csv" aria-label="Questions"></textarea><br><label>Load a CSV file <input type="file" accept=".csv" onchange="this.files[0].text().then(t=>$('#csv').value=t)"></label><br>
+  <button onclick="save()">Save quiz</button><button onclick="remove()">Delete quiz</button><br>
+  <label><input type="checkbox" id="shuffle"> Shuffle questions</label> <label><input type="checkbox" id="auto"> Advance automatically</label><br><button onclick="create()">Create game PIN</button>`;
+}
+
+function render() {
+  $('#app').innerHTML = (role === 'host' ? hostView() : role === 'screen' ? (S ? stage() : '<h1>Connecting…</h1>') : playerView())
+    + (role === 'player' ? '' : `<p><button onclick="muted=!muted;this.textContent=muted?'Unmute':'Mute'">${muted ? 'Unmute' : 'Mute'}</button><button onclick="document.documentElement.requestFullscreen()">Fullscreen</button></p>`);
+  const qr = $('#qr'); if (qr) new QRCode(qr, {text: qr.dataset.url, width: 180, height: 180});
+  tick();
+}
+function tick() { const t = $('#t'); if (t && S) t.textContent = Math.ceil(S.phase === 'paused' ? S.left : Math.max(0, end - performance.now()) / 1000) }
+setInterval(tick, 200);
+
+async function join() {
+  const d = {pin: $('#pin').value.trim(), name: $('#name').value}, r = await send('join_game', d);
+  if (r.error) return;
+  me = {pin: d.pin, name: r.name, token: r.token, public: r.public}; store.me = JSON.stringify(me); update(r);
+}
+async function answer(choice) { picked = true; const n = S.number; render(); const r = await send('submit_answer', {choice, number: n}); if (r.error && S.number === n) { picked = false; render() } }
+async function rest(path, opt = {}) {
+  try {
+    const r = await fetch(API + path, {...opt, headers: {'Content-Type': 'application/json', 'X-Admin-Key': key}}), d = await r.json();
+    if (!r.ok) throw Error(typeof d.detail === 'string' ? d.detail : 'Check the title and questions'); err(); return d;
+  } catch (e) { err(e.message) }
+}
+async function load() { const d = await rest('/quizzes'); if (d) { quizzes = d; store.key = key } else key = ''; render() }
+function login() { key = $('#pw').value; load() }
+function edit() { const q = quizzes.find(q => q.id == $('#pick').value); $('#title').value = q?.title || ''; $('#csv').value = q?.csv || '' }
+async function save() {
+  const d = await rest('/quizzes', {method: 'POST', body: JSON.stringify({id: +$('#pick').value || null, title: $('#title').value, csv: $('#csv').value})});
+  if (d) { await load(); $('#pick').value = d.id; edit(); err('Quiz saved.') }
+}
+async function remove() { const id = $('#pick').value; if (id && confirm('Delete this quiz?')) { await rest('/quizzes/' + id, {method: 'DELETE'}); load() } }
+async function create() {
+  if (!$('#pick').value) return err('Save the quiz, then select it.');
+  const r = await send('create_game', {key, quiz: +$('#pick').value, shuffle: $('#shuffle').checked, auto: $('#auto').checked});
+  if (!r.error) { store.pin = r.pin; update(r) }
+}
+const act = (action, id) => send('host', {key, pin: S.pin, action, id});
+function leave() { delete store.pin; S = null; render() }
+function exportCsv() {
+  const safe = s => `"${(/^[=+\-@]/.test(s) ? "'" + s : s).replace(/"/g, '""')}"`;
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(new Blob(['rank,name,score\n' + S.board.map((p, i) => `${i + 1},${safe(p.name)},${p.score}`).join('\n')], {type: 'text/csv'}));
+  a.download = `results-${S.pin}.csv`; a.click();
+}
+onhashchange = () => location.reload();
+role === 'host' && key ? load() : render();
+</script></html>

@@ -6,8 +6,8 @@
 :root{--card:rgba(255,255,255,.08);--line:rgba(255,255,255,.16)}
 body{margin:0;min-height:100vh;color:#fff;font:500 1.05rem 'Bricolage Grotesque',system-ui,sans-serif;overflow-x:hidden;background:linear-gradient(125deg,#070d2e,#1b1464,#0a2a5e,#2a0f55);background-size:300% 300%;animation:sky 18s ease infinite alternate}
 .orb{position:fixed;z-index:-1;width:42vmax;height:42vmax;border-radius:50%;filter:blur(70px);opacity:.35;animation:drift 14s ease-in-out infinite alternate}
-header{display:flex;align-items:center;justify-content:center;gap:.8rem;padding:1rem;font-weight:800;font-size:1.25rem}
-#logo{width:68px;height:68px;object-fit:contain;background:#fff;border-radius:50%;padding:6px;box-shadow:0 0 0 4px #ffffff33,0 0 32px #7b4dff;animation:float 4s ease-in-out infinite}
+header{flex-direction:column;display:flex;align-items:center;justify-content:center;gap:.8rem;padding:1rem;font-weight:800;font-size:1.25rem}
+#logo{width:auto;height:auto;max-width:min(90vw,380px);max-height:110px;object-fit:contain;background:#fff;border-radius:12px;padding:8px 14px;box-shadow:0 0 32px #7b4dff88;animation:float 4s ease-in-out infinite}
 main{max-width:1200px;margin:auto;padding:0 1rem 2rem;text-align:center}
 h1,h2,.big{font-weight:800;margin:.4em 0}h1{font-size:clamp(2rem,5.5vw,3.8rem);line-height:1.1}
 .big{font-size:clamp(3rem,11vw,8rem);letter-spacing:.06em;text-shadow:0 0 30px #7b4dff}

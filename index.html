@@ -121,7 +121,7 @@ function hostView() {
   <input id="title" maxlength="120" placeholder="Quiz title"><p>One question per line: question, correct answer, 3 wrong answers, seconds, points. Put "quotes" around text that contains a comma.</p>
   <textarea id="csv" aria-label="Questions"></textarea><br><label>Load a CSV file <input type="file" accept=".csv" onchange="this.files[0].text().then(t=>$('#csv').value=t)"></label><br>
   <button onclick="save()">Save quiz</button><button onclick="remove()">Delete quiz</button><br>
-  <label><input type="checkbox" id="shuffle"> Shuffle questions</label> <label><input type="checkbox" id="auto" checked> Advance automatically</label><br><button onclick="create()">Create game PIN</button>`;
+  <label><input type="checkbox" id="shuffle"> Shuffle questions</label><br><button onclick="create()">Create game PIN</button>`;
 }
 
 function render() {
@@ -167,7 +167,7 @@ async function save() {
 async function remove() { const id = $('#pick').value; if (id && confirm('Delete this quiz?')) { await rest('/quizzes/' + id, {method: 'DELETE'}); load() } }
 async function create() {
   if (!$('#pick').value) return err('Save the quiz, then select it.');
-  const r = await send('create_game', {key, quiz: +$('#pick').value, shuffle: $('#shuffle').checked, auto: $('#auto').checked});
+  const r = await send('create_game', {key, quiz: +$('#pick').value, shuffle: $('#shuffle').checked});
   if (!r.error) { store.pin = r.pin; update(r) }
 }
 const act = (action, id) => send('host', {key, pin: S.pin, action, id});

@@ -173,6 +173,11 @@ async def reveal(g):
     right = sum(p["ok"] for p in g["players"].values())
     g["result"] = {"correct": q["right"], "percent": round(100 * right / max(1, len(g["players"]))),
                    "fastest": fastest and f"{fastest[0]} ({fastest[1]:.1f}s)", "board": public_board(g)}
+    i = g["i"]
+    async def later():  # always advance, scheduled before anything that could be slow
+        await asyncio.sleep(5)
+        if g["i"] == i: await next_q(g)
+    g["later"] = asyncio.create_task(later())
     for event in ("question_ended", "reveal_answer", "leaderboard_updated"):
         await push(g, event)
     for pid, p in list(g["players"].items()):
@@ -181,12 +186,6 @@ async def reveal(g):
         await asyncio.to_thread(store, g["db"], list(g["players"].items()), rows)
     except Exception as e:
         print("Could not save results:", e)
-    if g["auto"]:
-        i = g["i"]
-        async def later():
-            await asyncio.sleep(8)
-            if g["i"] == i: await next_q(g)
-        g["later"] = asyncio.create_task(later())
 
 async def finish(g):
     disarm(g)
@@ -209,7 +208,7 @@ async def create_game(sid, d):
         qs = [dict(q, right=q["a"][0]) for q in quiz.questions]
         if d.get("shuffle"): random.shuffle(qs)
         games[pin] = {"pin": pin, "db": row.id, "title": quiz.title, "qs": qs, "i": -1, "phase": "lobby",
-                      "players": {}, "answers": {}, "auto": bool(d.get("auto")), "created": time.time()}
+                      "players": {}, "answers": {}, "created": time.time()}
     await sio.enter_room(sid, pin)
     return state(games[pin])
 

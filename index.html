@@ -1,0 +1,92 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Good Care Alumni Dinner</title>
+<meta name="claude:search" content="An animated invitation page for the Good Care Alumni Dinner. It shows swinging string lights, clinking glasses, event details and a button that launches fireworks, on a deep plum and gold night theme.">
+<link href="https://fonts.googleapis.com/css2?family=Great+Vibes&family=Figtree:wght@400;700&display=swap" rel="stylesheet">
+<style>
+  :root { box-sizing:border-box; color-scheme:dark; --night:#1c0b2e; --plum:#4a1650; --gold:#ffcb52; --rose:#ff5c8a; --cream:#fff6e4;
+    padding-top:env(safe-area-inset-top,0px); padding-bottom:env(safe-area-inset-bottom,0px); }
+  * { box-sizing:border-box; margin:0; padding:0; }
+  html { background:var(--night); }
+  body { font-family:Figtree,system-ui,sans-serif; color:var(--cream); text-align:center; overflow-x:hidden;
+    background:linear-gradient(-45deg,var(--night),var(--plum),#2a0f45,var(--night)); background-size:300% 300%; animation:sky 12s ease infinite; }
+  .lights { display:flex; justify-content:space-around; border-top:2px solid #b89;  }
+  .lights i { width:14px; height:20px; border-radius:50%; margin-top:8px; background:var(--c); box-shadow:0 0 18px 6px var(--c);
+    transform-origin:50% -8px; animation:swing 2s ease-in-out infinite alternate, blink 1.4s infinite alternate; animation-delay:var(--d); }
+  main { padding:40px 20px 56px; position:relative; z-index:1; }
+  .glasses { display:flex; justify-content:center; height:130px; }
+  .glasses svg { width:80px; transform-origin:bottom center; animation:clinkL 2.4s ease-in-out infinite; }
+  .glasses svg:last-child { animation-name:clinkR; }
+  h1 { font:400 clamp(3rem,12vw,6.5rem)/1.15 "Great Vibes",cursive; color:var(--gold); margin-top:16px; animation:glow 2s ease-in-out infinite alternate; }
+  h1 span { display:inline-block; white-space:pre; animation:wave 2.6s ease-in-out infinite; animation-delay:calc(var(--i) * .08s); }
+  .lead { font-size:1.2rem; max-width:32rem; margin:12px auto 0; }
+  dl { display:flex; flex-wrap:wrap; justify-content:center; gap:20px; margin:36px 0; }
+  dl div { width:220px; padding:22px 14px; border:2px solid var(--gold); border-radius:20px; background:#ffffff12; animation:float 4s ease-in-out infinite alternate; }
+  dl div:nth-child(2) { animation-delay:-1.3s; } dl div:nth-child(3) { animation-delay:-2.6s; }
+  dt { color:var(--gold); font-weight:700; } dd { margin-top:6px; font-size:1.15rem; }
+  button { font:700 1.15rem Figtree,system-ui,sans-serif; padding:16px 36px; border:0; border-radius:50px; cursor:pointer;
+    background:linear-gradient(90deg,var(--gold),var(--rose)); color:var(--night); animation:pulse 1.6s infinite; }
+  button:focus-visible { outline:3px solid var(--cream); outline-offset:4px; }
+  .go { display:inline-block; margin:12px; padding:14px 34px; border:2px solid var(--gold); border-radius:50px; color:var(--gold); font-weight:700; font-size:1.15rem; text-decoration:none; }
+  .go:hover, .go:focus-visible { background:var(--gold); color:var(--night); }
+  .fx { position:fixed; pointer-events:none; border-radius:50%; }
+  @keyframes sky { 50% { background-position:100% 100%; } }
+  @keyframes swing { from { rotate:-14deg; } to { rotate:14deg; } }
+  @keyframes blink { to { opacity:.45; } }
+  @keyframes clinkL { 0%,100% { transform:rotate(-12deg) translateX(-18px); } 50% { transform:rotate(14deg) translateX(4px); } }
+  @keyframes clinkR { 0%,100% { transform:rotate(12deg) translateX(18px); } 50% { transform:rotate(-14deg) translateX(-4px); } }
+  @keyframes glow { to { text-shadow:0 0 30px var(--rose); } }
+  @keyframes wave { 50% { transform:translateY(-10px); } }
+  @keyframes float { to { translate:0 -14px; } }
+  @keyframes pulse { 50% { scale:1.08; } }
+  @media (prefers-reduced-motion:reduce) { *,body { animation:none !important; } }
+</style>
+</head>
+<body>
+  <div class="lights" id="lights"></div>
+  <main>
+    <div class="glasses" id="glasses" aria-hidden="true"></div>
+    <h1 id="title" aria-label="Alumni Dinner 2026">Alumni Dinner 2026</h1>
+    <p class="lead">Happening now! Welcome, Good Care Alumni. Enjoy the meal, the memories and each other.</p>
+    <dl>
+      <div><dt>Date</dt><dd>Sunday, 27 December 2026</dd></div>
+      <div><dt>Status</dt><dd>Dinner is on!</dd></div>
+    </dl>
+    <button id="toast">Raise a toast</button>
+    <a class="go" href="positions.html">View positions</a>
+  </main>
+<script>
+  const colors = ["#ffcb52","#ff5c8a","#6ee7c8","#7cb8ff"];
+  const calm = matchMedia("(prefers-reduced-motion: reduce)").matches;
+  for (let i = 0; i < 14; i++)
+    lights.insertAdjacentHTML("beforeend", `<i style="--c:${colors[i%4]};--d:${-i*.2}s"></i>`);
+  const glass = '<svg viewBox="0 0 80 130"><path d="M12 10h56q0 56-28 60Q12 66 12 10" fill="#fff3" stroke="#fff6e4" stroke-width="3"/><path d="M15 32h50q-4 32-25 35-21-3-25-35" fill="#ff5c8a"/><path d="M40 70v50M20 122h40" stroke="#fff6e4" stroke-width="4"/></svg>';
+  glasses.innerHTML = glass + glass;
+  title.innerHTML = [...title.textContent].map((c,i) => `<span aria-hidden="true" style="--i:${i}">${c}</span>`).join("");
+
+  function dot(x, y, size, frames, time) {
+    const d = document.createElement("i");
+    d.className = "fx";
+    d.style.cssText = `left:${x}px;top:${y}px;width:${size}px;height:${size}px;background:${colors[Math.random()*4|0]}`;
+    document.body.appendChild(d);
+    d.animate(frames, { duration:time, easing:"ease-out" }).onfinish = () => d.remove();
+  }
+  function firework() {
+    const x = Math.random()*innerWidth, y = Math.random()*innerHeight*.6;
+    for (let i = 0; i < 40; i++) {
+      const a = i/40*6.283, r = 60 + Math.random()*100;
+      dot(x, y, 7, [{ opacity:1 }, { transform:`translate(${Math.cos(a)*r}px,${Math.sin(a)*r+50}px)`, opacity:0 }], 1300);
+    }
+  }
+  document.getElementById("toast").onclick = () => { for (let i = 0; i < 6; i++) setTimeout(firework, i*250); };
+  if (!calm) {
+    setInterval(firework, 2500);
+    setInterval(() => dot(Math.random()*innerWidth, innerHeight, 5 + Math.random()*10,
+      [{ opacity:.8 }, { transform:`translateY(-${innerHeight}px)`, opacity:0 }], 6000), 300);
+  }
+</script>
+</body>
+</html>

@@ -43,6 +43,23 @@ li:first-child{background:linear-gradient(90deg,#d98a00,#b35c00)}
 @keyframes fall{to{transform:translateY(110vh) rotate(720deg)}}
 @media(max-width:560px){.grid{grid-template-columns:1fr}.a{min-height:5rem}}
 @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+body{background:linear-gradient(125deg,#081244,#2a1478,#8a1c7c,#0b4f8a,#081244);background-size:400% 400%}
+body::before{content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;background:radial-gradient(circle,#ffc83d 2px,transparent 3px) 0 0/90px 110px,radial-gradient(circle,#2fe0c5 2px,transparent 3px) 40px 60px/130px 90px,radial-gradient(circle,#ff5d8f 2px,transparent 3px) 70px 20px/110px 140px;opacity:.45;animation:twinkle 3s ease-in-out infinite alternate}
+body::after{content:"";position:fixed;inset:8px;border:2px solid #f5b82e;border-radius:12px;pointer-events:none;opacity:.7}
+.school{font-weight:800;letter-spacing:.3em;font-size:clamp(1.5rem,5vw,2.4rem);margin-top:.3rem}
+.sub{letter-spacing:.18em;font-size:.8rem;text-transform:uppercase}
+.gold{color:#ffc83d;text-shadow:0 4px 0 #7a5200,0 0 30px #ffb02e88}
+.reunion{font:800 clamp(2.4rem,9vw,5.5rem)/1.1 Georgia,serif;margin-top:.4rem}
+.dinner{font:800 clamp(3rem,13vw,7rem)/1.05 Georgia,serif;letter-spacing:.1em;background:linear-gradient(90deg,#fff,#ffd873,#ff8fb1,#7ee8ff,#fff);background-size:300%;-webkit-background-clip:text;background-clip:text;color:transparent;animation:shine 6s linear infinite}
+.theme{display:inline-block;border:2px solid #f5b82e;border-radius:99px;padding:.6rem 1.6rem;margin:.6rem;background:#0a1550cc;font:italic 700 clamp(1rem,4vw,1.6rem) Georgia,serif}
+.theme small{display:block;font:800 .7rem system-ui;letter-spacing:.5em;color:#ffc83d}
+.card{border:2px solid #f5b82e;background:linear-gradient(160deg,#ffffff24,#7b4dff33,#ff5d8f22)}
+.card button{background:linear-gradient(135deg,#ffd45c,#ff9d1f);color:#1b1150;box-shadow:0 5px 0 #9a5b00}
+header span{color:#ffc83d}
+li:nth-child(2){background:linear-gradient(90deg,#1e90ff99,#2fe0c544)}li:nth-child(3){background:linear-gradient(90deg,#ff5d8f99,#8b5cff44)}
+.chip:nth-child(3n){background:#0e8a50}.chip:nth-child(3n+1){background:#c2317a}.chip:nth-child(3n+2){background:#0d6fd1}
+@keyframes shine{to{background-position:300%}}@keyframes twinkle{to{opacity:.15}}
+@media(prefers-reduced-motion:reduce){*{animation:none!important}}
 </style>
 <div class="orb" style="background:#8b4dff;top:-15vmax;left:-10vmax"></div><div class="orb" style="background:#ff8a1f;bottom:-20vmax;right:-10vmax"></div>
 <header><img id="logo" src="goodcare.png" alt="Good Care logo" onerror="this.remove()"><span>Good Care Quiz Arena</span></header>
@@ -93,8 +110,10 @@ socket.on('disconnect', () => err('Connection lost. Reconnecting…'));
 const list = (rows, n) => `<ol>${rows.slice(0, n).map((p, i) => `<li><span>${i + 1}. ${esc(p.name)}</span><b>${p.score}</b></li>`).join('')}</ol>`;
 const tiles = tap => `<div class="grid">${S.options.map((o, i) => `<${tap ? `button onclick="answer(${i})"` : 'div'} class="a c${i}"><i>${'ABCD'[i]}</i><span>${esc(o)}</span></${tap ? 'button' : 'div'}>`).join('')}</div>`;
 
+const hero = () => `<div><div class="school">GOOD CARE</div><div class="sub">Nursery and Primary School</div><div class="sub gold">Alumni Association</div><div class="reunion gold">Alumni Re-Union</div><div class="dinner">DINNER</div><div class="theme"><small>THEME</small>Beyond Reunion: Building a Legacy</div></div>`;
+
 function playerView() {
-  if (!S) return `<div class="card"><h1>Join the quiz</h1><input id="pin" inputmode="numeric" maxlength="6" placeholder="Game PIN" value="${esc(params.get('pin'))}"><br><input id="name" maxlength="16" placeholder="Nickname"><br><button onclick="join()">Join game</button></div>`;
+  if (!S) return `${hero()}<div class="card"><h1>Join the quiz</h1><input id="pin" inputmode="numeric" maxlength="6" placeholder="Game PIN" value="${esc(params.get('pin'))}"><br><input id="name" maxlength="16" placeholder="Nickname"><br><button onclick="join()">Join game</button></div>`;
   if (S.phase === 'lobby') return `<h1>You’re in, ${esc(me.name)}</h1><p>Watch the big screen. The host will start soon.</p><div class="wait"></div>`;
   if (S.phase === 'question') return picked ? `<h1>Answer locked in</h1><p>Waiting for everyone else.</p><div class="wait"></div>` : `<h2>${esc(S.q)}</h2><div class="big" id="t"></div>${tiles(true)}`;
   if (S.phase === 'paused') return `<h1>Paused</h1>`;
@@ -106,7 +125,7 @@ function playerView() {
 function stage() {
   const link = location.origin + location.pathname + '?pin=' + S.pin;
   const head = `<p>${esc(S.title)} | PIN <b>${S.pin}</b> | ${S.count} players | ${S.phase}</p>`;
-  if (S.phase === 'lobby') return `${head}<h2>Scan to join, or enter the PIN at ${esc(location.host)}</h2><div class="big">${S.pin}</div><div id="qr" data-url="${esc(link)}"></div><div>${S.players.map(p =>
+  if (S.phase === 'lobby') return `${head}${hero()}<h2>Scan to join, or enter the PIN at ${esc(location.host)}</h2><div class="big">${S.pin}</div><div id="qr" data-url="${esc(link)}"></div><div>${S.players.map(p =>
     `<span class="chip">${esc(p.name)}${role === 'host' ? ` <button aria-label="Remove ${esc(p.name)}" onclick="act('remove','${esc(p.id)}')">×</button>` : ''}</span>`).join('')}</div>`;
   if (S.phase === 'question' || S.phase === 'paused') return `${head}<h1>${esc(S.q)}</h1><div class="big" id="t"></div><p><b id="n">${S.answered}</b> answered | Question ${S.number} of ${S.total}</p>${tiles()}`;
   if (S.phase === 'reveal') return `${head}<h1>✅ ${esc(S.correct)}</h1><p>${S.percent}% answered correctly. Fastest: ${esc(S.fastest || 'no one')}</p>${list(S.board, 5)}`;

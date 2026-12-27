@@ -1,203 +1,109 @@
-<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Good Care Quiz Arena</title>
-<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,800&display=swap" rel="stylesheet">
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Good Care Alumni Leadership</title>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600;9..144,800&family=Figtree:wght@400;600&display=swap" rel="stylesheet">
 <style>
-*{box-sizing:border-box}
-:root{--card:rgba(255,255,255,.08);--line:rgba(255,255,255,.16)}
-body{margin:0;min-height:100vh;color:#fff;font:500 1.05rem 'Bricolage Grotesque',system-ui,sans-serif;overflow-x:hidden;background:linear-gradient(125deg,#070d2e,#1b1464,#0a2a5e,#2a0f55);background-size:300% 300%;animation:sky 18s ease infinite alternate}
-.orb{position:fixed;z-index:-1;width:42vmax;height:42vmax;border-radius:50%;filter:blur(70px);opacity:.35;animation:drift 14s ease-in-out infinite alternate}
-header{flex-direction:column;display:flex;align-items:center;justify-content:center;gap:.8rem;padding:1rem;font-weight:800;font-size:1.25rem}
-#logo{width:auto;height:auto;max-width:min(90vw,380px);max-height:110px;object-fit:contain;background:#fff;border-radius:12px;padding:8px 14px;box-shadow:0 0 32px #7b4dff88;animation:float 4s ease-in-out infinite}
-main{max-width:1200px;margin:auto;padding:0 1rem 2rem;text-align:center}
-h1,h2,.big{font-weight:800;margin:.4em 0}h1{font-size:clamp(2rem,5.5vw,3.8rem);line-height:1.1}
-.big{font-size:clamp(3rem,11vw,8rem);letter-spacing:.06em;text-shadow:0 0 30px #7b4dff}
-.card{max-width:30rem;margin:1rem auto;padding:1.5rem;background:var(--card);border:1px solid var(--line);border-radius:28px;backdrop-filter:blur(14px);box-shadow:0 24px 60px #0006}
-.card input,.card button{width:100%;margin:.35rem 0}
-input,textarea,select,button{font:inherit;border-radius:14px;border:2px solid transparent;padding:.85rem 1.1rem;margin:.25rem}
-input,textarea,select{background:#fff;color:#0b1440;width:min(100%,28rem)}textarea{width:100%;height:14rem}input[type=checkbox]{width:auto}
-input:focus,textarea:focus,select:focus,button:focus-visible{outline:3px solid #ffb02e}
-button{background:linear-gradient(135deg,#8b5cff,#2f7bff);color:#fff;cursor:pointer;font-weight:800;box-shadow:0 5px 0 #3b249b;transition:transform .15s,filter .15s}
-button:hover{filter:brightness(1.15);transform:translateY(-2px)}button:active{transform:translateY(3px);box-shadow:0 2px 0 #3b249b}
-.grid{display:grid;grid-template-columns:1fr 1fr;gap:1rem;margin:1.2rem 0}
-.a{min-height:8rem;margin:0;border-radius:22px;display:flex;align-items:center;gap:1rem;padding:1rem;text-align:left;font-size:clamp(1.1rem,3vw,2rem);font-weight:800;overflow-wrap:anywhere;box-shadow:0 8px 0 #0005}
-.a i{flex:none;font-style:normal;width:2.2em;height:2.2em;border-radius:12px;background:#ffffff30;display:grid;place-items:center}
-.c0{background:linear-gradient(135deg,#8b4dff,#5a22c9)}.c1{background:linear-gradient(135deg,#1e90ff,#0754b5)}.c2{background:linear-gradient(135deg,#13a862,#06703f)}.c3{background:linear-gradient(135deg,#e87400,#a94a00)}
-#t{width:2.6em;height:2.6em;margin:.5rem auto;border-radius:50%;display:grid;place-items:center;font-size:clamp(2.2rem,6vw,4rem);text-shadow:none;background:radial-gradient(#131a52 60%,transparent 61%),conic-gradient(#ffb02e calc(var(--p,1)*1turn),#ffffff22 0)}
-#t.low{animation:beat .6s infinite}
-.chip{display:inline-block;background:var(--card);border:1px solid var(--line);padding:.6rem 1.1rem;border-radius:99px;margin:.3rem;font-weight:800}
-.chip button{padding:0 .5rem;box-shadow:none}
-ol{padding:0}li{display:flex;justify-content:space-between;gap:1rem;background:var(--card);border:1px solid var(--line);margin:.45rem auto;padding:.8rem 1.2rem;border-radius:16px;max-width:38rem}
-li:first-child{background:linear-gradient(90deg,#d98a00,#b35c00)}
-.podium{display:flex;justify-content:center;align-items:flex-end;gap:.6rem;margin:1rem 0}
-.podium div{flex:1;max-width:14rem;border-radius:18px 18px 0 0;padding:1rem .4rem;font-weight:800;overflow-wrap:anywhere;background:linear-gradient(#8b5cff,#2b1d80);transform-origin:bottom}
-.podium b{display:block;font-size:3rem}
-#qr{display:inline-block;background:#fff;padding:14px;border-radius:20px;margin:.6rem;animation:beat 2.5s ease-in-out infinite}
-.wait{display:inline-block;width:56px;height:56px;border:6px solid var(--line);border-top-color:#ffb02e;border-radius:50%;animation:spin 1s linear infinite}
-#err{color:#ffc37a;min-height:1.4em}
-.bit{position:fixed;top:-20px;width:10px;height:16px;pointer-events:none;animation:fall 3s linear forwards}
-.enter>*{animation:rise .5s both}.enter .grid>*{animation:pop .5s both}.enter li{animation:slide .5s both}.enter .podium div{animation:grow .8s both}
-.enter :nth-child(2){animation-delay:.1s}.enter :nth-child(3){animation-delay:.2s}.enter :nth-child(4){animation-delay:.3s}.enter :nth-child(5){animation-delay:.4s}
-@keyframes sky{to{background-position:100% 100%}}@keyframes drift{to{transform:translate(20vw,15vh) scale(1.2)}}
-@keyframes float{50%{transform:translateY(-6px)}}@keyframes beat{50%{transform:scale(1.06)}}@keyframes spin{to{transform:rotate(360deg)}}
-@keyframes rise{from{opacity:0;transform:translateY(24px)}}@keyframes pop{from{opacity:0;transform:scale(.6)}}@keyframes slide{from{opacity:0;transform:translateX(-40px)}}@keyframes grow{from{transform:scaleY(0)}}
-@keyframes fall{to{transform:translateY(110vh) rotate(720deg)}}
-@media(max-width:560px){.grid{grid-template-columns:1fr}.a{min-height:5rem}}
-@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
-body{background:linear-gradient(125deg,#081244,#2a1478,#8a1c7c,#0b4f8a,#081244);background-size:400% 400%}
-body::before{content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;background:radial-gradient(circle,#ffc83d 2px,transparent 3px) 0 0/90px 110px,radial-gradient(circle,#2fe0c5 2px,transparent 3px) 40px 60px/130px 90px,radial-gradient(circle,#ff5d8f 2px,transparent 3px) 70px 20px/110px 140px;opacity:.45;animation:twinkle 3s ease-in-out infinite alternate}
-body::after{content:"";position:fixed;inset:8px;border:2px solid #f5b82e;border-radius:12px;pointer-events:none;opacity:.7}
-.school{font-weight:800;letter-spacing:.3em;font-size:clamp(1.5rem,5vw,2.4rem);margin-top:.3rem}
-.sub{letter-spacing:.18em;font-size:.8rem;text-transform:uppercase}
-.gold{color:#ffc83d;text-shadow:0 4px 0 #7a5200,0 0 30px #ffb02e88}
-.reunion{font:800 clamp(2.4rem,9vw,5.5rem)/1.1 Georgia,serif;margin-top:.4rem}
-.dinner{font:800 clamp(3rem,13vw,7rem)/1.05 Georgia,serif;letter-spacing:.1em;background:linear-gradient(90deg,#fff,#ffd873,#ff8fb1,#7ee8ff,#fff);background-size:300%;-webkit-background-clip:text;background-clip:text;color:transparent;animation:shine 6s linear infinite}
-.theme{display:inline-block;border:2px solid #f5b82e;border-radius:99px;padding:.6rem 1.6rem;margin:.6rem;background:#0a1550cc;font:italic 700 clamp(1rem,4vw,1.6rem) Georgia,serif}
-.theme small{display:block;font:800 .7rem system-ui;letter-spacing:.5em;color:#ffc83d}
-.card{border:2px solid #f5b82e;background:linear-gradient(160deg,#ffffff24,#7b4dff33,#ff5d8f22)}
-.card button{background:linear-gradient(135deg,#ffd45c,#ff9d1f);color:#1b1150;box-shadow:0 5px 0 #9a5b00}
-header span{color:#ffc83d}
-li:nth-child(2){background:linear-gradient(90deg,#1e90ff99,#2fe0c544)}li:nth-child(3){background:linear-gradient(90deg,#ff5d8f99,#8b5cff44)}
-.chip:nth-child(3n){background:#0e8a50}.chip:nth-child(3n+1){background:#c2317a}.chip:nth-child(3n+2){background:#0d6fd1}
-@keyframes shine{to{background-position:300%}}@keyframes twinkle{to{opacity:.15}}
-@media(prefers-reduced-motion:reduce){*{animation:none!important}}
+  :root { --green:#0d4a3a; --deep:#072b22; --gold:#f2bd3a; --ivory:#fbf7ea; --coral:#ff7a59; }
+  * { box-sizing:border-box; margin:0; padding:0; }
+  body {
+    min-height:100vh; font-family:Figtree,sans-serif; color:var(--ivory); text-align:center;
+    background:radial-gradient(circle at 50% 0%, var(--green), var(--deep) 75%);
+    padding:48px 20px; overflow-x:hidden;
+  }
+  h1 {
+    font-family:Fraunces,serif; font-weight:800; font-size:clamp(2.2rem,7vw,4.5rem); line-height:1.05;
+    background:linear-gradient(100deg,var(--gold) 30%,#fff4c2 50%,var(--gold) 70%);
+    background-size:250% 100%; -webkit-background-clip:text; background-clip:text; color:transparent;
+    animation:shine 4s linear infinite;
+  }
+  header p { margin-top:12px; font-size:1.15rem; }
+  .board {
+    max-width:960px; margin:48px auto 0; display:grid; gap:36px 24px;
+    grid-template-columns:repeat(auto-fit,minmax(250px,1fr));
+  }
+  .card {
+    background:var(--ivory); color:var(--deep); padding:28px 18px 24px;
+    border-radius:120px 120px 18px 18px; border:4px solid var(--gold);
+    transform-origin:top center; opacity:0;
+    animation:drop .9s cubic-bezier(.3,1.5,.5,1) forwards;
+    animation-delay:calc(var(--i) * .2s);
+    transition:translate .3s, box-shadow .3s;
+  }
+  .card:hover, .card:focus { translate:0 -10px; box-shadow:0 18px 35px rgba(242,189,58,.45); outline:none; }
+  .avatar {
+    width:96px; height:96px; margin:0 auto 18px; border-radius:50%; position:relative;
+    display:grid; place-items:center; font:800 2rem Fraunces,serif; color:var(--gold);
+  }
+  .avatar::before {
+    content:""; position:absolute; inset:0; border-radius:50%;
+    background:conic-gradient(var(--gold),var(--coral),var(--green),var(--gold));
+    animation:spin 4s linear infinite;
+  }
+  .avatar::after { content:""; position:absolute; inset:6px; border-radius:50%; background:var(--deep); }
+  .avatar span { position:relative; z-index:1; }
+  h2 { font-family:Fraunces,serif; font-size:1.3rem; }
+  .card p { margin-top:8px; font-weight:600; color:var(--green); }
+  .confetti {
+    position:fixed; top:-20px; width:8px; height:14px; pointer-events:none;
+    animation:fall linear infinite;
+  }
+  footer { margin-top:48px; }
+  @keyframes shine { to { background-position:-250% 0; } }
+  @keyframes spin { to { transform:rotate(360deg); } }
+  @keyframes drop {
+    from { opacity:0; transform:translateY(-60px) rotate(-10deg); }
+    to   { opacity:1; transform:none; }
+  }
+  @keyframes fall { to { transform:translateY(110vh) rotate(720deg); } }
+  @media (prefers-reduced-motion:reduce) {
+    *, *::before { animation:none !important; }
+    .card { opacity:1; }
+    h1 { color:var(--gold); background:none; }
+    .confetti { display:none; }
+  }
 </style>
-<div class="orb" style="background:#8b4dff;top:-15vmax;left:-10vmax"></div><div class="orb" style="background:#ff8a1f;bottom:-20vmax;right:-10vmax"></div>
-<header><img id="logo" src="goodcare.png" alt="Good Care logo" onerror="this.remove()"><span>Good Care Quiz Arena</span></header>
-<main><div id="app"></div><p id="err" role="alert"></p></main>
-<footer style="text-align:center;padding:1rem;font-size:.9rem;opacity:.75">Designed and developed by Good Care Alumni IT Team</footer>
-<script src="https://cdnjs.cloudflare.com/ajax/libs/socket.io/4.7.5/socket.io.min.js"></script>
-<script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+</head>
+<body>
+  <header>
+    <h1>Good Care Alumni</h1>
+    <p>Meet our leadership team</p>
+  </header>
+  <main class="board" id="board"></main>
+  <footer>Once Good Care, always Good Care.</footer>
+
 <script>
-// Set this to your Render URL before deploying
-const API = location.hostname === 'localhost' ? 'http://localhost:8000' : 'https://goodcare-7nfb.onrender.com';
-const $ = s => document.querySelector(s), esc = s => String(s ?? '').replace(/[&<>"']/g, c => `&#${c.charCodeAt(0)};`);
-const hash = new URLSearchParams(location.hash.slice(1)), params = new URLSearchParams(location.search);
-const role = hash.has('host') ? 'host' : hash.has('screen') ? 'screen' : 'player';
-const socket = io(API), store = sessionStorage;
-let S, me = JSON.parse(store.me || 'null'), key = store.key || '', quizzes = [], end = 0, picked = false, result, muted = false, audio, dur = 20, view = '';
+  // EDIT NAMES HERE
+  const leaders = [
+    ["Chairperson",       "Name Here"],
+    ["Vice Chairperson",  "Name Here"],
+    ["Treasurer",         "Name Here"],
+    ["Speaker",           "Name Here"],
+    ["General Secretary", "Name Here"],
+    ["Chief Mobilizer",   "Name Here"]
+  ];
 
-const err = t => $('#err').textContent = t || '';
-const send = (ev, data) => new Promise(ok => socket.timeout(8000).emit(ev, data, (e, r) => {
-  r = e ? {error: 'No reply from the server. Try again.'} : r || {}; err(r.error); ok(r) }));
-function beep(f) { if (muted || role === 'player') return; audio ||= new AudioContext();
-  const o = audio.createOscillator(), g = audio.createGain(); o.frequency.value = f; g.gain.value = .08;
-  o.connect(g).connect(audio.destination); o.start(); o.stop(audio.currentTime + .2) }
+  const board = document.getElementById("board");
+  leaders.forEach(([role, name], i) => {
+    const initials = role.split(" ").map(w => w[0]).join("");
+    board.insertAdjacentHTML("beforeend", `
+      <article class="card" tabindex="0" style="--i:${i}">
+        <div class="avatar"><span>${initials}</span></div>
+        <h2>${role}</h2>
+        <p>${name}</p>
+      </article>`);
+  });
 
-function update(s) {
-  if (s.error) return;
-  if (!S || S.number !== s.number) { picked = false; result = null }
-  if (S?.phase !== s.phase) beep({question: 660, reveal: 880, finished: 1040}[s.phase] || 440);
-  if (s.left != null && (!S || S.number !== s.number)) dur = Math.max(s.left, 1);
-  S = s; if (s.left != null) end = performance.now() + s.left * 1000;
-  render();
-}
-['player_joined','game_started','question_started','question_ended','reveal_answer','leaderboard_updated','game_finished'].forEach(e => socket.on(e, update));
-socket.on('player_removed', s => { if (s.you) { delete store.me; me = S = null; render(); err('The host removed you.') } else update(s) });
-socket.on('answer_received', d => { if (S) { S.answered = d.answered; const n = $('#n'); if (n) n.textContent = d.answered } });
-socket.on('your_result', r => { result = r; render(); if (r.ok) confetti() });
-socket.on('connect', async () => {
-  err();
-  if (role === 'player' && me) {
-    const r = await send('join_game', me);
-    if (r.error) { if (r.error.startsWith('No game')) { delete store.me; me = S = null; render() } return }
-    update(r); picked = r.picked; if (r.phase === 'reveal') result = r; render();
-  } else if (role === 'screen') update(await send('watch', {pin: hash.get('screen')}));
-  else if (role === 'host' && store.pin) { const r = await send('watch', {pin: store.pin}); r.error ? delete store.pin : update(r) }
-});
-socket.on('connect_error', () => err('Waking the server. This can take a minute…'));
-socket.on('disconnect', () => err('Connection lost. Reconnecting…'));
-
-const list = (rows, n) => `<ol>${rows.slice(0, n).map((p, i) => `<li><span>${i + 1}. ${esc(p.name)}</span><b>${p.score}</b></li>`).join('')}</ol>`;
-const tiles = tap => `<div class="grid">${S.options.map((o, i) => `<${tap ? `button onclick="answer(${i})"` : 'div'} class="a c${i}"><i>${'ABCD'[i]}</i><span>${esc(o)}</span></${tap ? 'button' : 'div'}>`).join('')}</div>`;
-
-const hero = () => `<div><div class="school">GOOD CARE</div><div class="sub">Nursery and Primary School</div><div class="sub gold">Alumni Association</div><div class="reunion gold">Alumni Re-Union</div><div class="dinner">DINNER</div><div class="theme"><small>THEME</small>Beyond Reunion: Building a Legacy</div></div>`;
-
-function playerView() {
-  if (!S) return `${hero()}<div class="card"><h1>Join the quiz</h1><input id="pin" inputmode="numeric" maxlength="6" placeholder="Game PIN" value="${esc(params.get('pin'))}"><br><input id="name" maxlength="16" placeholder="Nickname"><br><button onclick="join()">Join game</button></div>`;
-  if (S.phase === 'lobby') return `<h1>You’re in, ${esc(me.name)}</h1><p>Watch the big screen. The host will start soon.</p><div class="wait"></div>`;
-  if (S.phase === 'question') return picked ? `<h1>Answer locked in</h1><p>Waiting for everyone else.</p><div class="wait"></div>` : `<h2>${esc(S.q)}</h2><div class="big" id="t"></div>${tiles(true)}`;
-  if (S.phase === 'paused') return `<h1>Paused</h1>`;
-  const rank = S.board.findIndex(p => p.id === me.public) + 1;
-  if (S.phase === 'finished') return `<h1>You finished #${rank}</h1>${list(S.board, 5)}`;
-  return `<h1>${result?.ok ? 'Correct! +' + result.gain : 'Not this time'}</h1><p>Answer: ${esc(S.correct)}</p><h2>${result?.score ?? 0} points, rank ${rank}</h2>${list(S.board, 5)}`;
-}
-
-function stage() {
-  const link = location.origin + location.pathname + '?pin=' + S.pin;
-  const head = `<p>${esc(S.title)} | PIN <b>${S.pin}</b> | ${S.count} players | ${S.phase}</p>`;
-  if (S.phase === 'lobby') return `${head}${hero()}<h2>Scan to join, or enter the PIN at ${esc(location.host)}</h2><div class="big">${S.pin}</div><div id="qr" data-url="${esc(link)}"></div><div>${S.players.map(p =>
-    `<span class="chip">${esc(p.name)}${role === 'host' ? ` <button aria-label="Remove ${esc(p.name)}" onclick="act('remove','${esc(p.id)}')">×</button>` : ''}</span>`).join('')}</div>`;
-  if (S.phase === 'question' || S.phase === 'paused') return `${head}<h1>${esc(S.q)}</h1><div class="big" id="t"></div><p><b id="n">${S.answered}</b> answered | Question ${S.number} of ${S.total}</p>${tiles()}`;
-  if (S.phase === 'reveal') return `${head}<h1>✅ ${esc(S.correct)}</h1><p>${S.percent}% answered correctly. Fastest: ${esc(S.fastest || 'no one')}</p>${list(S.board, 5)}`;
-  const medals = ['🥇','🥈','🥉'];
-  const podium = [1, 0, 2].filter(i => S.board[i]).map(i => `<div style="height:${[15, 12, 10][i]}rem"><b>${medals[i]}</b>${esc(S.board[i].name)}<br>${S.board[i].score}</div>`).join('');
-  return `${head}<h1>Final winners</h1><div class="podium">${podium}</div>${list(S.board, role === 'host' ? 999 : 10)}`;
-}
-
-function hostView() {
-  if (!key) return `<div class="card"><h1>Host sign in</h1><input id="pw" type="password" placeholder="Admin password"><button onclick="login()">Sign in</button></div>`;
-  if (S) return `<nav><button onclick="act('next')">${S.phase === 'lobby' ? 'Start quiz' : 'Next question'}</button><button onclick="act('pause')">${S.phase === 'paused' ? 'Resume' : 'Pause'}</button><button onclick="act('reveal')">Reveal answer</button><button onclick="act('end')">End quiz</button><button onclick="window.open('#screen=${S.pin}')">Open projector</button>${S.phase === 'finished' ? '<button onclick="exportCsv()">Export results</button><button onclick="leave()">Back to quizzes</button>' : ''}</nav>${stage()}`;
-  return `<h1>Your quizzes</h1><select id="pick" onchange="edit()"><option value="">New quiz</option>${quizzes.map(q => `<option value="${q.id}">${esc(q.title)}</option>`).join('')}</select><br>
-  <input id="title" maxlength="120" placeholder="Quiz title"><p>One question per line: question, correct answer, 3 wrong answers, seconds, points. Put "quotes" around text that contains a comma.</p>
-  <textarea id="csv" aria-label="Questions"></textarea><br><label>Load a CSV file <input type="file" accept=".csv" onchange="this.files[0].text().then(t=>$('#csv').value=t)"></label><br>
-  <button onclick="save()">Save quiz</button><button onclick="remove()">Delete quiz</button><br>
-  <label><input type="checkbox" id="shuffle"> Shuffle questions</label><br><button onclick="create()">Create game PIN</button>`;
-}
-
-function render() {
-  const next = role + (S ? S.phase + S.number + picked : key ? 'home' : 'start'), changed = next !== view; view = next;
-  $('#app').className = changed ? 'enter' : '';
-  $('#app').innerHTML = (role === 'host' ? hostView() : role === 'screen' ? (S ? stage() : '<h1>Connecting…</h1>') : playerView())
-    + (role === 'player' ? '' : `<p><button onclick="muted=!muted;this.textContent=muted?'Unmute':'Mute'">${muted ? 'Unmute' : 'Mute'}</button><button onclick="document.documentElement.requestFullscreen()">Fullscreen</button></p>`);
-  const qr = $('#qr'); if (qr) new QRCode(qr, {text: qr.dataset.url, width: 180, height: 180});
-  tick();
-  if (changed && S?.phase === 'finished') confetti();
-}
-function confetti() {
-  for (let i = 0; i < 80; i++) { const b = document.createElement('div'); b.className = 'bit';
-    b.style.cssText = `left:${Math.random() * 100}vw;background:hsl(${Math.random() * 360} 95% 60%);animation-delay:${Math.random()}s`;
-    document.body.append(b); setTimeout(() => b.remove(), 4200) }
-}
-function tick() {
-  const t = $('#t'); if (!t || !S) return;
-  const left = S.phase === 'paused' ? S.left : Math.max(0, end - performance.now()) / 1000;
-  t.textContent = Math.ceil(left); t.style.setProperty('--p', left / dur); t.classList.toggle('low', left < 5 && S.phase === 'question');
-}
-setInterval(tick, 200);
-
-async function join() {
-  const d = {pin: $('#pin').value.trim(), name: $('#name').value}, r = await send('join_game', d);
-  if (r.error) return;
-  me = {pin: d.pin, name: r.name, token: r.token, public: r.public}; store.me = JSON.stringify(me); update(r);
-}
-async function answer(choice) { picked = true; const n = S.number; render(); const r = await send('submit_answer', {choice, number: n}); if (r.error && S.number === n) { picked = false; render() } }
-async function rest(path, opt = {}) {
-  try {
-    const r = await fetch(API + path, {...opt, headers: {'Content-Type': 'application/json', 'X-Admin-Key': key}}), d = await r.json();
-    if (!r.ok) throw Error(typeof d.detail === 'string' ? d.detail : 'Check the title and questions'); err(); return d;
-  } catch (e) { err(e.message) }
-}
-async function load() { const d = await rest('/quizzes'); if (d) { quizzes = d; store.key = key } else key = ''; render() }
-function login() { key = $('#pw').value; load() }
-function edit() { const q = quizzes.find(q => q.id == $('#pick').value); $('#title').value = q?.title || ''; $('#csv').value = q?.csv || '' }
-async function save() {
-  const d = await rest('/quizzes', {method: 'POST', body: JSON.stringify({id: +$('#pick').value || null, title: $('#title').value, csv: $('#csv').value})});
-  if (d) { await load(); $('#pick').value = d.id; edit(); err('Quiz saved.') }
-}
-async function remove() { const id = $('#pick').value; if (id && confirm('Delete this quiz?')) { await rest('/quizzes/' + id, {method: 'DELETE'}); load() } }
-async function create() {
-  if (!$('#pick').value) return err('Save the quiz, then select it.');
-  const r = await send('create_game', {key, quiz: +$('#pick').value, shuffle: $('#shuffle').checked});
-  if (!r.error) { store.pin = r.pin; update(r) }
-}
-const act = (action, id) => send('host', {key, pin: S.pin, action, id});
-function leave() { delete store.pin; S = null; render() }
-function exportCsv() {
-  const safe = s => `"${(/^[=+\-@]/.test(s) ? "'" + s : s).replace(/"/g, '""')}"`;
-  const a = document.createElement('a');
-  a.href = URL.createObjectURL(new Blob(['rank,name,score\n' + S.board.map((p, i) => `${i + 1},${safe(p.name)},${p.score}`).join('\n')], {type: 'text/csv'}));
-  a.download = `results-${S.pin}.csv`; a.click();
-}
-onhashchange = () => location.reload();
-role === 'host' && key ? load() : render();
-</script></html>
+  const colors = ["#f2bd3a", "#ff7a59", "#fbf7ea", "#4fd1a5"];
+  for (let i = 0; i < 35; i++) {
+    const c = document.createElement("i");
+    c.className = "confetti";
+    c.style.cssText = `left:${Math.random() * 100}%;background:${colors[i % 4]};
+      animation-duration:${5 + Math.random() * 6}s;animation-delay:${Math.random() * 6}s`;
+    document.body.appendChild(c);
+  }
+</script>
+</body>
+</html>
